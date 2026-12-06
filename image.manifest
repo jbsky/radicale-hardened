@@ -95,12 +95,12 @@ count 9 usr/local/lib/python3.15/site-packages/bcrypt-5.0.0.dist-info/
 count 24 usr/local/lib/python3.15/site-packages/dateutil/
 count 8 usr/local/lib/python3.15/site-packages/defusedxml-0.7.1.dist-info/
 count 11 usr/local/lib/python3.15/site-packages/defusedxml/
-count 8 usr/local/lib/python3.15/site-packages/libpass-1.9.4.dist-info/
+count 8 usr/local/lib/python3.15/site-packages/passlib-1.9.6.dist-info/
 count 75 usr/local/lib/python3.15/site-packages/passlib/
 count 9 usr/local/lib/python3.15/site-packages/python_dateutil-4.0.0.dist-info/
 count 9 usr/local/lib/python3.15/site-packages/pytz-2026.6.dist-info/
 count 631 usr/local/lib/python3.15/site-packages/pytz/
-count 10 usr/local/lib/python3.15/site-packages/radicale-3.9.2.dist-info/
+count 10 usr/local/lib/python3.15/site-packages/radicale-3.9.3.dist-info/
 count 137 usr/local/lib/python3.15/site-packages/radicale/
 count 8 usr/local/lib/python3.15/site-packages/six-1.17.0.dist-info/
 count 11 usr/local/lib/python3.15/site-packages/tzdata-2026.6.dist-info/

@@ -246,7 +246,7 @@ FROM scratch
 
 ARG RADICALE_VERSION
 # image.licenses decrit le logiciel embarque : Radicale (GPL-3.0-or-later),
-# CPython (PSF-2.0), bcrypt (Apache-2.0), vobject (Apache-2.0), libpass
+# CPython (PSF-2.0), bcrypt (Apache-2.0), vobject (Apache-2.0), passlib
 # (BSD-3-Clause), tini (MIT). Ce depot lui-meme est en Apache-2.0.
 LABEL org.opencontainers.image.title="radicale-hardened" \
       org.opencontainers.image.description="Radicale ${RADICALE_VERSION} hardened (Tier Platine: FROM scratch, Go init, tini PID 1)" \
