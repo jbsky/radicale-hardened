@@ -25,7 +25,7 @@ on VyOS.
 | Component | Origin | Verification |
 |---|---|---|
 | Radicale | wheel from PyPI (pure Python: the wheel is the source) | sha256 pinned in `versions.json`, written by `version-watch` only after verifying the PyPI attestation (publisher `Kozea/Radicale`) |
-| Python dependencies (vobject, defusedxml, libpass, dateutil, pytz, six, tzdata) | `py3-none-any` wheels from PyPI | sha256 pinned in [`requirements.txt`](requirements.txt), `pip check` at build |
+| Python dependencies (vobject, defusedxml, passlib, dateutil, pytz, six, tzdata) | `py3-none-any` wheels from PyPI | sha256 pinned in [`requirements.txt`](requirements.txt), `pip check` at build |
 | bcrypt | source archive from PyPI, Rust module compiled in the `pybuild` stage | sha256 pinned; `cargo fetch --locked`, then an **offline** build; the build fails if the module is not BIND_NOW + RELRO with a non-executable stack |
 | CPython | official `python:3.15-alpine` image (built from source on Alpine) | digest pinned, followed daily by `base-watch` |
 | OpenSSL, expat, libffi, musl | Alpine packages (a floor) | scanned on the `prep` stage |
@@ -249,7 +249,7 @@ licensed under **Apache-2.0**, see [`LICENSE`](LICENSE). Copyright 2026 jbsky.
 
 The software shipped in the image keeps its own license: **Radicale is under
 GPL-3.0-or-later**, and stays so in the image; CPython is under PSF-2.0,
-bcrypt and vobject under Apache-2.0, libpass under BSD-3-Clause, tini under
+bcrypt and vobject under Apache-2.0, passlib under BSD-3-Clause, tini under
 MIT. The two never mix: `init.go` is a separate program that executes the
 Python interpreter without being linked to it or reusing Radicale's code.
 

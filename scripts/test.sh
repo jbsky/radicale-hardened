@@ -82,7 +82,7 @@ else
 fi
 
 # Le fichier d'utilisateurs : bcrypt (htpasswd -B) et SHA-512 crypt, hashes
-# par l'image elle-meme -- c'est aussi la preuve que bcrypt et libpass y
+# par l'image elle-meme -- c'est aussi la preuve que bcrypt et passlib y
 # fonctionnent.
 PW_ALICE="alice-$$-${RANDOM}"
 PW_BOB="bob-$$-${RANDOM}"
