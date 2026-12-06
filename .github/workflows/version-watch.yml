@@ -14,9 +14,10 @@
 #  fichier non authentifie ne protegerait de rien.
 #
 #  Une version qui exige une dependance absente ou trop ancienne du lockfile
-#  (requirements.txt) est refusee ici, avant tout commit : `pip check` sur le
-#  lockfile + la roue cible. Le run passe au rouge et rien n'est publie ; la
-#  montee se fait alors a la main, lockfile compris.
+#  (`pip check`) le fait recalculer (scripts/relock.py). Paquets deja connus,
+#  publies depuis 14 jours : committe comme le reste. Sinon c'est du code
+#  nouveau dans l'image : la montee est poussee sur une branche, rien n'est
+#  publie, et l'issue de la veille porte le lien qui ouvre la PR.
 # =====================================================================
 name: version-watch
 
@@ -29,21 +30,38 @@ on:
         description: "Relever l'ecart et s'arreter la (ni commit, ni push, ni publication)"
         type: boolean
         default: false
+  pull_request:
+    paths:
+      - requirements.txt
+      - scripts/relock.py
+      - scripts/test_relock.py
+      - .github/workflows/version-watch.yml
 
 permissions:
   contents: read
 
 jobs:
+  test:
+    name: Tests de relock
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/test_relock.py
+
   check:
     name: Monter vers l'amont
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    outputs:
+      details: ${{ steps.relecture.outputs.details }}
     permissions:
       contents: write
       actions: write
     env:
-      # Version de l'outil de verification, epinglee : il decide de ce qui
-      # entre dans l'image.
+      # Versions des outils qui decident de ce qui entre dans l'image.
       PYPI_ATTESTATIONS: "0.0.31"
+      UV: "0.13.13"
     steps:
       - uses: actions/checkout@v7
 
@@ -91,20 +109,29 @@ jobs:
           echo "- attestation PyPI verifiee : ${wheel} publie par Kozea/Radicale" >> "$GITHUB_STEP_SUMMARY"
 
           # Les dependances de la cible doivent etre satisfaites par le
-          # lockfile tel qu'il est : sinon le build le refuserait (pip check)
-          # apres le commit, et main resterait sur une version non construite.
+          # lockfile : sinon le build le refuserait (pip check) apres le
+          # commit, et main resterait sur une version non construite.
           # bcrypt est ecarte : Radicale ne le declare pas (extra), et pip
           # check n'a besoin que des metadonnees -- inutile de le compiler.
-          python3 -m venv "${RUNNER_TEMP}/venv"
-          awk '/^bcrypt==/ {skip = 1; next} skip && /^[[:space:]]/ {next} {skip = 0; print}' \
-            requirements.txt > "${RUNNER_TEMP}/req-sans-bcrypt.txt"
-          "${RUNNER_TEMP}/venv/bin/pip" install -q --require-hashes --no-deps --only-binary :all: \
-            -r "${RUNNER_TEMP}/req-sans-bcrypt.txt"
-          "${RUNNER_TEMP}/venv/bin/pip" install -q --no-deps "${dl}/${wheel}"
-          if ! "${RUNNER_TEMP}/venv/bin/pip" check; then
-            echo "::error::Radicale ${latest} exige des dependances que requirements.txt ne fournit pas : montee manuelle"
-            exit 1
+          lock_ok() {
+            python3 -m venv --clear "${RUNNER_TEMP}/venv" || return 2
+            awk '/^bcrypt==/ {skip = 1; next} skip && /^[[:space:]]/ {next} {skip = 0; print}' \
+              requirements.txt > "${RUNNER_TEMP}/req-sans-bcrypt.txt" || return 2
+            "${RUNNER_TEMP}/venv/bin/pip" install -q --require-hashes --no-deps --only-binary :all: \
+              -r "${RUNNER_TEMP}/req-sans-bcrypt.txt" || return 2
+            "${RUNNER_TEMP}/venv/bin/pip" install -q --no-deps "${dl}/${wheel}" || return 2
+            "${RUNNER_TEMP}/venv/bin/pip" check
+          }
+          auto=true
+          rc=0; lock_ok || rc=$?
+          if [ "$rc" = 1 ]; then
+            pipx install -q "uv==${UV}"
+            ./scripts/relock.py "${dl}/${wheel}" "$(jq -r .python versions.json)" | tee "${RUNNER_TEMP}/relock.txt"
+            auto=$(sed -n 's/^auto=//p' "${RUNNER_TEMP}/relock.txt")
+            rc=0; lock_ok || rc=$?
           fi
+          test "$rc" = 0 || { echo "::error::lockfile incompatible avec Radicale ${latest}"; exit 1; }
+          echo "auto=${auto}" >> "$GITHUB_OUTPUT"
 
           jq --arg v "${latest}" --arg h "${sha256}" \
             '.radicale = $v | .radicale_sha256 = $h' versions.json > "${RUNNER_TEMP}/versions.json"
@@ -154,13 +181,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CIBLE: ${{ steps.radicale.outputs.cible }}
+          AUTO: ${{ steps.radicale.outputs.auto }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add versions.json image.manifest
+          git add versions.json requirements.txt image.manifest
           git commit -m "build(deps): radicale ${CIBLE}" \
-            -m "Montee automatique (version-watch), attestation PyPI Kozea/Radicale verifiee."
+            -m "Montee automatique (version-watch), attestation PyPI Kozea/Radicale verifiee." \
+            -m "$(grep '^- ' "${RUNNER_TEMP}/relock.txt" 2>/dev/null || echo "Lockfile inchange.")"
+          if [ "$AUTO" != true ]; then
+            # Une branche deja poussee a pu etre retouchee : jamais ecrasee.
+            branche="auto/radicale-${CIBLE}"
+            git ls-remote --exit-code origin "refs/heads/${branche}" || git push origin "HEAD:refs/heads/${branche}"
+            exit 0
+          fi
           pousse=false
           for essai in 1 2 3; do
             if git push; then pousse=true; break; fi
@@ -173,6 +208,28 @@ jobs:
           fi
           gh workflow run build-push.yml --ref main -R "$GITHUB_REPOSITORY"
 
+      # Rouge expres : c'est ce qui ouvre l'issue, et la garde ouverte tant que
+      # la PR n'est pas fusionnee. La PR est ouverte par un humain : celle d'un
+      # GITHUB_TOKEN ne declencherait pas sa CI.
+      - name: Demander la relecture
+        id: relecture
+        if: steps.radicale.outputs.auto == 'false'
+        env:
+          CIBLE: ${{ steps.radicale.outputs.cible }}
+        run: |
+          set -euo pipefail
+          {
+            echo "details<<FIN_DETAILS"
+            echo "Radicale ${CIBLE} change des dependances Python, a relire :"
+            echo
+            grep '^- ' "${RUNNER_TEMP}/relock.txt"
+            echo
+            echo "[Ouvrir la PR](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...auto/radicale-${CIBLE}?expand=1)"
+            echo "FIN_DETAILS"
+          } >> "$GITHUB_OUTPUT"
+          echo "::error::Radicale ${CIBLE} : dependances a relire, branche auto/radicale-${CIBLE}"
+          exit 1
+
   # Une veille planifiee en echec ouvre une issue, fermee au retour au vert.
   notify:
     needs: [check]
@@ -181,4 +238,5 @@ jobs:
     permissions:
       issues: write
     with:
+      details: ${{ needs.check.outputs.details }}
       result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || 'success' }}
