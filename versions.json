@@ -1,6 +1,5 @@
 {
   "radicale": "3.9.3",
   "radicale_sha256": "968c262fd82036da33667488e30aeb861dd80505429b40d10b384f07273aadc5",
-  "alpine": "3.24",
   "python": "3.15"
 }

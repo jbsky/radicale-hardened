@@ -15,8 +15,8 @@
 ARG RADICALE_VERSION
 ARG RADICALE_SHA256
 # Pas d'ARG ALPINE_VERSION ni PYTHON_VERSION : les FROM epinglent tag ET
-# digest en litteral, et scripts/versions-build-args.py --check compare ces
-# tags a .alpine et .python.
+# digest en litteral, et scripts/versions-build-args.py --check compare le
+# tag python a .python.
 
 # --- pybuild : Radicale et ses dependances, bcrypt compile ici ---------
 # Le runtime Python vient de l'image officielle python:<x.y>-alpine, comme
