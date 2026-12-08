@@ -12,7 +12,7 @@ REEL = (Path(__file__).resolve().parent.parent / "requirements.txt").read_text()
 
 
 def pins(**kw):
-    return {n: (v, H) for n, v in kw.items()}
+    return {n: (v, (H,)) for n, v in kw.items()}
 
 
 class Jugement(unittest.TestCase):
@@ -44,6 +44,15 @@ class Jugement(unittest.TestCase):
 class Lockfile(unittest.TestCase):
     def test_aller_retour_sur_le_vrai(self):
         self.assertEqual(r.rendre(REEL, r.lire(REEL)), REEL)
+
+    def test_plusieurs_hashes(self):
+        # Dependabot ecrit la roue ET l'archive source.
+        t = REEL + f"zz==1.0 \\\n    --hash=sha256:{H} \\\n    --hash=sha256:{'b' * 64}\n"
+        self.assertEqual(r.rendre(t, r.lire(t)), t)
+
+    def test_hash_tronque(self):
+        with self.assertRaises(ValueError):
+            r.lire(REEL + f"zz==1.0 \\\n    --hash=sha256:{H} \\\n    --hash=sha256:abc\n")
 
     def test_epingle_sans_hash(self):
         with self.assertRaises(ValueError):
