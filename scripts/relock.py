@@ -12,7 +12,7 @@ montent, un paquet devenu inutile sort. Imprime une ligne par changement, puis
   false  paquet nouveau, retrogradation ou version trop fraiche : c'est un
          nouveau code dans l'image, donc une relecture humaine.
 
-Seules les roues `none-any` sont admises, un sha256 par paquet. Les paquets de
+Une montee ne retient que la roue `none-any`, donc un seul sha256. Les paquets de
 GARDES ne sont pas exiges par Radicale et gardent leur epingle telle quelle.
 Il faut `uv` dans le PATH.
 """
@@ -29,7 +29,7 @@ LOCK = Path("requirements.txt")
 GARDES = ("bcrypt",)
 AGE_MIN = timedelta(days=14)
 PIN_RE = re.compile(r"^([A-Za-z0-9][\w.-]*)==([^\s;\\]+)", re.M)
-HASH_RE = re.compile(r"^([A-Za-z0-9][\w.-]*)==(\S+) \\\n    --hash=sha256:([0-9a-f]{64})$", re.M)
+BLOC_RE = re.compile(r"^([A-Za-z0-9][\w.-]*)==(\S+)((?: \\\n    --hash=sha256:[0-9a-f]{64})+)$", re.M)
 
 
 def norm(nom):
@@ -37,17 +37,18 @@ def norm(nom):
 
 
 def lire(texte):
-    """{paquet: (version, sha256)} ; refuse une epingle qu'il ne comprend pas."""
-    pins = {norm(n): (v, h) for n, v, h in HASH_RE.findall(texte)}
+    """{paquet: (version, sha256s)} ; refuse une epingle qu'il ne comprend pas."""
+    pins = {norm(n): (v, tuple(re.findall(r"[0-9a-f]{64}", h))) for n, v, h in BLOC_RE.findall(texte)}
     if len(pins) != len(PIN_RE.findall(texte)) or not pins:
-        raise ValueError("requirements.txt : une epingle n'a pas la forme nom==version + un sha256")
+        raise ValueError("requirements.txt : une epingle n'a pas la forme nom==version + sha256")
     return pins
 
 
 def rendre(texte, pins):
     """Le lockfile, commentaires de tete conserves."""
     tete = texte[:PIN_RE.search(texte).start()]
-    return tete + "".join(f"{n}=={v} \\\n    --hash=sha256:{h}\n" for n, (v, h) in sorted(pins.items()))
+    return tete + "".join(
+        f"{n}=={v}" + "".join(f" \\\n    --hash=sha256:{h}" for h in hs) + "\n" for n, (v, hs) in sorted(pins.items()))
 
 
 def numeros(version):
@@ -113,7 +114,7 @@ def main(argv):
             continue
         with urllib.request.urlopen(f"https://pypi.org/pypi/{n}/{v}/json", timeout=60) as r:
             sha, publie = roue(json.load(r))
-        apres[n], dates[n] = (v, sha), publie
+        apres[n], dates[n] = (v, (sha,)), publie
     changements, auto = juger(avant, apres, dates, datetime.now(timezone.utc))
     LOCK.write_text(rendre(texte, apres))
     print("\n".join(f"- {c}" for c in changements))
