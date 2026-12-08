@@ -6,8 +6,8 @@
 # compiler, le code est la source), l'archive source pour bcrypt, compilee
 # dans le stage pybuild. Dependabot (ecosysteme pip) propose les montees ;
 # `pip check` au build refuse un arbre que Radicale n'accepte pas.
-bcrypt==5.0.0 \
-    --hash=sha256:f748f7c2d6fd375cc93d3fba7ef4a9e3a092421b8dbf34d8d4dc06be9492dfdd
+bcrypt==5.1.0 \
+    --hash=sha256:2af663381d5f8846b05b05b375ec6f86f6d483990f4b902e95cf287ed86a8e77
 defusedxml==0.7.1 \
     --hash=sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61
 passlib==1.9.6 \
@@ -20,5 +20,5 @@ six==1.17.0 \
     --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
 tzdata==2026.6 \
     --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec
-vobject==0.9.9 \
-    --hash=sha256:0fbdb982065cf4d1843a5d5950c88510041c6de026bda49c3502721de1c6ac3d
+vobject==0.9.10 \
+    --hash=sha256:1ad91a6a27091fbcb109ba7cfc04982400aef739792afb603f0cb59098ec9836

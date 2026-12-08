@@ -91,7 +91,7 @@ count 24 usr/local/lib/python3.15/multiprocessing/
 count 4 usr/local/lib/python3.15/pathlib/
 count 61 usr/local/lib/python3.15/profiling/
 count 5 usr/local/lib/python3.15/re/
-count 9 usr/local/lib/python3.15/site-packages/bcrypt-5.0.0.dist-info/
+count 9 usr/local/lib/python3.15/site-packages/bcrypt-5.1.0.dist-info/
 count 24 usr/local/lib/python3.15/site-packages/dateutil/
 count 8 usr/local/lib/python3.15/site-packages/defusedxml-0.7.1.dist-info/
 count 11 usr/local/lib/python3.15/site-packages/defusedxml/
@@ -105,8 +105,8 @@ count 137 usr/local/lib/python3.15/site-packages/radicale/
 count 8 usr/local/lib/python3.15/site-packages/six-1.17.0.dist-info/
 count 11 usr/local/lib/python3.15/site-packages/tzdata-2026.6.dist-info/
 count 648 usr/local/lib/python3.15/site-packages/tzdata/
-count 10 usr/local/lib/python3.15/site-packages/vobject-0.9.9.dist-info/
-count 9 usr/local/lib/python3.15/site-packages/vobject/
+count 10 usr/local/lib/python3.15/site-packages/vobject-0.9.10.dist-info/
+count 10 usr/local/lib/python3.15/site-packages/vobject/
 count 2 usr/local/lib/python3.15/string/
 count 2 usr/local/lib/python3.15/sysconfig/
 count 5 usr/local/lib/python3.15/tomllib/
