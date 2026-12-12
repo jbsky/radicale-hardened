@@ -22,7 +22,7 @@ ARG RADICALE_SHA256
 # Le runtime Python vient de l'image officielle python:<x.y>-alpine, comme
 # dans suricata-hardened : elle compile CPython depuis les sources sur la meme
 # Alpine, et sert la mineure courante sans attendre un repaquetage apk.
-FROM python:3.15-alpine@sha256:b46dfd4fb463bacd6f036b9d3aa7022cd407eefcee67e238ae25d8ce5817b4e3 AS pybuild
+FROM python:3.15-alpine@sha256:f45f653bdb4fe612ace86462b88f185fbcd54d2a000bff80be87fc09e1605732 AS pybuild
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 ARG RADICALE_VERSION
