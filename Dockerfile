@@ -22,7 +22,7 @@ ARG RADICALE_SHA256
 # Le runtime Python vient de l'image officielle python:<x.y>-alpine, comme
 # dans suricata-hardened : elle compile CPython depuis les sources sur la meme
 # Alpine, et sert la mineure courante sans attendre un repaquetage apk.
-FROM python:3.15-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568 AS pybuild
+FROM python:3.15-alpine@sha256:93eab76ffab2e66f6de1d23462282416ab6f0d99938f18d5f2d2ba4fc3845b23 AS pybuild
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 ARG RADICALE_VERSION
@@ -97,7 +97,7 @@ RUN pip install --no-cache-dir --no-index --no-deps /src/dl/*.whl \
  && python3 -c "import radicale, sys; v = radicale.VERSION; sys.exit(0 if v == '${RADICALE_VERSION}' else 'radicale ' + v + ' installe, ${RADICALE_VERSION} attendu')"
 
 # --- gobuilder : init statique (entrypoint + healthcheck + setup-dirs) -
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS gobuilder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS gobuilder
 ARG TARGETOS
 ARG TARGETARCH
 WORKDIR /src
@@ -109,7 +109,7 @@ RUN CGO_ENABLED=0 GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" \
 # Ce stage garde sa base apk ET le site-packages : c'est lui que lisent le
 # scan CVE et la SBOM attestee (paquets Alpine + paquets Python). L'image
 # finale ne prend que /rootfs.
-FROM alpine:3.25@sha256:5cae533270ab7301a6d13ec3c452b0c9e5b5072dd042cd66a03b3d870b7ee0f1 AS prep
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS prep
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 # openssl : _ssl et _hashlib (TLS servi par Radicale, hash des mots de passe
