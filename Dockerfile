@@ -109,7 +109,7 @@ RUN CGO_ENABLED=0 GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" \
 # Ce stage garde sa base apk ET le site-packages : c'est lui que lisent le
 # scan CVE et la SBOM attestee (paquets Alpine + paquets Python). L'image
 # finale ne prend que /rootfs.
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS prep
+FROM alpine:3.25@sha256:5cae533270ab7301a6d13ec3c452b0c9e5b5072dd042cd66a03b3d870b7ee0f1 AS prep
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 # openssl : _ssl et _hashlib (TLS servi par Radicale, hash des mots de passe
