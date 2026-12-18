@@ -22,7 +22,7 @@ ARG RADICALE_SHA256
 # Le runtime Python vient de l'image officielle python:<x.y>-alpine, comme
 # dans suricata-hardened : elle compile CPython depuis les sources sur la meme
 # Alpine, et sert la mineure courante sans attendre un repaquetage apk.
-FROM python:3.15-alpine@sha256:93eab76ffab2e66f6de1d23462282416ab6f0d99938f18d5f2d2ba4fc3845b23 AS pybuild
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b AS pybuild
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 ARG RADICALE_VERSION
@@ -97,7 +97,7 @@ RUN pip install --no-cache-dir --no-index --no-deps /src/dl/*.whl \
  && python3 -c "import radicale, sys; v = radicale.VERSION; sys.exit(0 if v == '${RADICALE_VERSION}' else 'radicale ' + v + ' installe, ${RADICALE_VERSION} attendu')"
 
 # --- gobuilder : init statique (entrypoint + healthcheck + setup-dirs) -
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS gobuilder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS gobuilder
 ARG TARGETOS
 ARG TARGETARCH
 WORKDIR /src
