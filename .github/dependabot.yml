@@ -53,15 +53,5 @@ updates:
     commit-message:
       prefix: "build(radicale)"
 
-  # Dependances Python de Radicale (requirements.txt, hashes compris) et
-  # outils de build de bcrypt (requirements-build.txt). Radicale lui-meme
-  # n'y est pas : version-watch le monte, apres verification de son
-  # attestation PyPI.
-  - package-ecosystem: "pip"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels: ["dependencies", "python"]
-    commit-message:
-      prefix: "build(py)"
+  # Pas d'ecosysteme pip : python-watch monte les dependances Python et
+  # regenere image.manifest dans le meme commit, ce que Dependabot ne fait pas.

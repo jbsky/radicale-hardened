@@ -4,7 +4,7 @@
 #
 # Un seul fichier par paquet : la roue py3-none-any pour le Python pur (rien a
 # compiler, le code est la source), l'archive source pour bcrypt, compilee
-# dans le stage pybuild. Dependabot (ecosysteme pip) propose les montees ;
+# dans le stage pybuild. python-watch les monte, image.manifest compris ;
 # `pip check` au build refuse un arbre que Radicale n'accepte pas.
 bcrypt==5.1.0 \
     --hash=sha256:2af663381d5f8846b05b05b375ec6f86f6d483990f4b902e95cf287ed86a8e77

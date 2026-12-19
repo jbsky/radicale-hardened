@@ -28,7 +28,7 @@ montee de version dans `versions.json` (automatique, `version-watch`).
 - **Dependances** : `requirements.txt`, un fichier par paquet et son sha256,
   installe avec `pip --require-hashes --no-deps` puis `pip check`. Aucun
   resolveur ne choisit de version au build. Les montees arrivent par
-  Dependabot (ecosysteme `pip`).
+  `python-watch`, 14 jours apres leur publication.
 - **bcrypt** : seul code natif hors CPython. Compile depuis son archive
   source (sha256 epingle) ; les crates Rust sont recuperees avec
   `cargo fetch --locked` -- sommes de controle du `Cargo.lock` de l'amont --
