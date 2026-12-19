@@ -1,0 +1,32 @@
+# =====================================================================
+#  Python Watch -- les paquets pip epingles suivent PyPI tout seuls, et
+#  image.manifest est regenere dans le meme commit.
+#  La logique vit dans jbsky/hardened-ci (workflow reutilisable, teste) ;
+#  ce fichier ne porte que le planning, apres base-watch pour ne pas se
+#  disputer main.
+# =====================================================================
+name: python-watch
+
+on:
+  schedule:
+    - cron: '46 8 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Relever l'ecart et s'arreter la (ni commit, ni publication, ni issue)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    uses: jbsky/hardened-ci/.github/workflows/python-watch.yml@1d33c051d453ab629a494f731686981cbf7ba348 # v1.10.0
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+    with:
+      # null sur un run planifie : un booleen type refuse null.
+      dry_run: ${{ inputs.dry_run == true }}
